@@ -272,9 +272,9 @@
 
       <div class="cta-box">
         <h3>I numeri sono solo l'inizio</h3>
-        <p>Sapere quante calorie e macros ti servono non ti dice <em>cosa mettere nel piatto</em>. Con NutriScienza ricevi un piano alimentare completo costruito sui tuoi numeri: pasti, grammature, alternative e lista della spesa — in PDF entro 24 ore.</p>
-        <a href="index.html#piani" class="btn-gold" id="cta-piani">Trasforma i tuoi macros in un piano completo →</a>
-        <div class="note">Piani da €19 · Metodologia LARN/SINU · PDF via email entro 24 ore</div>
+        <p>Sapere quante calorie e macros ti servono non ti dice <em>cosa mettere nel piatto</em>. Con il Piano Base ricevi un menù di 7 giorni costruito sui tuoi numeri — colazione, pranzo, cena e spuntini, con la lista della spesa — in PDF entro 24 ore.</p>
+        <a href="questionario.html?piano=base" class="btn-gold" id="cta-piani">Crea il mio piano con questi numeri →</a>
+        <div class="note">Piano Base €19 una tantum · i tuoi dati sono già inseriti nel questionario · <a href="index.html#piani" style="color:inherit;text-decoration:underline">confronta tutti i piani</a></div>
       </div>
       <div data-ns-lead></div>
     </div>
@@ -396,6 +396,14 @@
     document.getElementById('bar-c').style.width = cPct + '%';
     document.getElementById('bar-f').style.width = fPct + '%';
 
+    // CTA → questionario con Piano Base e i valori appena inseriti. I valori vanno nel
+    // frammento (#): il browser non lo invia al server e nulla viene salvato sul dispositivo.
+    var cta = document.getElementById('cta-piani');
+    var u = new URL(cta.getAttribute('href'), window.location.href);
+    u.searchParams.set('piano', 'base');
+    u.hash = new URLSearchParams({ calc: '1', goal: goal, sex: sesso, age: String(eta), h: String(alt), w: String(peso), act: att }).toString();
+    cta.setAttribute('href', u.pathname.replace(/^\//, '') + u.search + u.hash);
+
     var box = document.getElementById('risultati');
     box.style.display = 'block';
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -407,7 +415,7 @@
 
   document.getElementById('cta-piani').addEventListener('click', function () {
     if (typeof gtag === 'function') {
-      gtag('event', 'macro_calculator_cta_click');
+      gtag('event', 'macro_calculator_cta_click', { plan: 'base' });
     }
   });
 })();

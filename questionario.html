@@ -341,6 +341,7 @@
         <h2>Cosa vuoi ottenere con il tuo piano?</h2>
         <p class="lead">Scegli l'obiettivo principale. Il piano sarà costruito intorno a questo.</p>
         <div class="error-msg" id="err-1">Seleziona un obiettivo per continuare.</div>
+        <p class="calc-note" id="calc-note" hidden style="font-size:14px;color:var(--green-deep);background:#f1f5ef;border-left:3px solid var(--gold);padding:10px 14px;border-radius:6px;margin:0 0 20px">Abbiamo inserito i dati che hai usato nel calcolatore (obiettivo, sesso, età, altezza, peso e attività). Controllali passo per passo: puoi modificarli.</p>
 
         <div class="card-grid">
           <label class="card">
@@ -747,6 +748,35 @@
           r.checked = (r.value === param);
         });
       }
+    })();
+
+    // Valori dal calcolatore macronutrienti, passati nel frammento (#calc=1&...): il frammento
+    // non arriva al server. Precompiliamo i campi e lo togliamo subito dall'URL, prima che
+    // carichino gli script di analisi. Valori fuori whitelist o fuori range vengono ignorati.
+    (function () {
+      if (window.location.hash.indexOf('calc=1') === -1) return;
+      const p = new URLSearchParams(window.location.hash.slice(1));
+      try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+      let filled = 0;
+      function radio(name, v, allowed) {
+        if (allowed.indexOf(v) === -1) return;
+        const r = document.querySelector('input[name="' + name + '"][value="' + v + '"]');
+        if (r) { r.checked = true; filled++; }
+      }
+      function num(name, v, min, max) {
+        const n = parseFloat(v);
+        if (!(n >= min && n <= max)) return;
+        const el = document.querySelector('input[name="' + name + '"]');
+        if (el) { el.value = String(n); filled++; }
+      }
+      radio('goal', p.get('goal'), ['dimagrire', 'mantenere', 'massa', 'salute']);
+      radio('activity', p.get('act'), ['sedentario', 'leggero', 'moderato', 'intenso']);
+      const sex = p.get('sex');
+      if (sex === 'M' || sex === 'F') { document.querySelector('select[name="sex"]').value = sex; filled++; }
+      num('age', p.get('age'), 18, 90);
+      num('height', p.get('h'), 120, 220);
+      num('weight', p.get('w'), 35, 250);
+      if (filled) document.getElementById('calc-note').hidden = false;
     })();
 
     const $ = (s, ctx = document) => ctx.querySelector(s);
